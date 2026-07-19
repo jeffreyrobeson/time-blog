@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# 运行时数据（含密码哈希，永不入库）
+blog.db
+blog.db-journal
+
+# 密钥（含 SECRET_KEY / ADMIN_PASS_HASH，永不入库）
+.env
+
+# 用户上传媒体（运行时生成）
+static/uploads/

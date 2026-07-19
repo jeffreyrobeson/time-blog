@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 - 光阴管理</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:'Noto Sans SC',sans-serif;background:#faf7f2}</style>
+</head>
+<body>
+<div class="min-h-screen flex items-center justify-center">
+<div class="bg-white p-8 rounded-2xl shadow-lg w-96">
+<h1 class="text-2xl font-bold text-center mb-6 font-serif text-amber-800">☀ 光阴管理</h1>
+{% if error %}<p class="text-red-500 text-sm text-center mb-4">{{ error }}</p>{% endif %}
+<form method="post" class="space-y-4">
+<div><label class="block text-sm text-gray-600 mb-1">用户名</label><input name="username" type="text" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-300 outline-none"></div>
+<div><label class="block text-sm text-gray-600 mb-1">密码</label><input name="password" type="password" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-300 outline-none"></div>
+<button type="submit" class="w-full bg-amber-700 text-white py-2 rounded-lg hover:bg-amber-800">登录</button>
+</form>
+</div>
+</div>
+</body>
+</html>

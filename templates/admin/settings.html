@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>站点设置 - {{ settings.site_title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{background:#1a1a2e;color:#e0e0e0;font-family:Noto Sans SC,sans-serif}
+    </style>
+</head>
+<body class="min-h-screen flex">
+    <div class="w-56 bg-[#0f3460] p-6 hidden md:block min-h-screen">
+        <h2 class="text-lg font-bold text-amber-300 mb-8 font-serif">☀ 光阴管理</h2>
+        <nav class="space-y-3">
+            <a href="/admin" class="block px-3 py-2 rounded-lg bg-white/10 text-white">📊 仪表盘</a>
+            <a href="/admin/users" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">👤 用户管理</a>
+            <a href="/admin/media" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">📁 素材管理</a>
+            <a href="/admin/new" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">✍ 写新记录</a>
+            <a href="/" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">🏠 查看博客</a>
+            <a href="/logout" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-400">🚪 退出</a>
+        </nav>
+    </div>
+    <div class="flex-1 p-8">
+        <h1 class="text-2xl font-bold mb-8 font-serif text-amber-200">⚙ 站点设置</h1>
+        <form method="post" action="/admin/settings" class="bg-[#16213e] rounded-xl p-6 mb-10 border border-[#0f3460]">
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">标题</label>
+                    <input name="site_title" value="{{ settings.site_title }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">网站标识码</label>
+                    <input name="site_id" value="{{ settings.site_id }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">工信部备案</label>
+                    <input name="icp_record" value="{{ settings.icp_record }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">公安备案</label>
+                    <input name="police_record" value="{{ settings.police_record }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">副标题</label>
+                    <input name="site_subtitle" value="{{ settings.site_subtitle }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">关于</label>
+                    <input name="about_text" value="{{ settings.about_text }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white">
+                </div>
+            </div>
+            <button class="bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800">💾 保存设置</button>
+        </form>
+    </div>
+</body>
+</html>

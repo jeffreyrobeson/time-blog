@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素材管理 - {{ settings.site_title }}</title><script src="https://cdn.tailwindcss.com"></script><style>body{background:#1a1a2e;color:#e0e0e0;font-family:Noto Sans SC,sans-serif}</style></head><body class="min-h-screen flex">
+<div class="w-56 bg-[#0f3460] p-6 hidden md:block min-h-screen"><h2 class="text-lg font-bold text-amber-300 mb-8 font-serif">☀ 光阴管理</h2><nav class="space-y-3"><a href="/admin" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">📊 仪表盘</a><a href="/admin/users" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">👤 用户管理</a><a href="/admin/media" class="block px-3 py-2 rounded-lg bg-white/10 text-white">📁 素材管理</a><a href="/admin/new" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">✍ 写新记录</a><a href="/" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">🏠 查看博客</a><a href="/logout" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-400">🚪 退出</a></nav></div>
+<div class="flex-1 p-8">
+<h1 class="text-2xl font-bold mb-8 font-serif text-amber-200">📁 素材管理</h1>
+<div class="bg-[#16213e] rounded-xl p-6 mb-8 border border-[#0f3460]">
+  <h2 class="text-lg font-bold mb-4">上传新素材</h2>
+  <div class="flex gap-3 items-center">
+    <input type="file" id="media_file" class="hidden" accept="image/*,video/*,.mp4,.webm,.mov,.jpg,.png,.gif,.webp" onchange="uploadMedia(this)">
+    <button type="button" onclick="document.getElementById('media_file').click()" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800">选择文件上传</button>
+    <span class="text-gray-400 text-sm">支持 jpg/png/gif/mp4/webm/mov</span>
+  </div>
+  <p id="upload_msg" class="text-sm mt-3"></p>
+</div>
+<h2 class="text-lg font-bold mb-4">已上传素材</h2>
+{% if files %}
+<div class="grid grid-cols-4 gap-4">
+{% for f in files %}
+<div class="bg-[#1a1a2e] rounded-xl overflow-hidden border border-[#0f3460] group relative">
+  {% if f.file_type == 'video' %}
+  <video src="{{ f.url }}" class="w-full h-36 object-cover"></video>
+  {% elif f.file_type == 'image' %}
+  <img src="{{ f.url }}" class="w-full h-36 object-cover">
+  {% else %}
+  <div class="w-full h-36 flex items-center justify-center text-gray-500 text-sm">{{ f.original_name }}</div>
+  {% endif %}
+  <div class="p-3">
+    <p class="text-xs text-gray-400 truncate" title="{{ f.original_name }}">{{ f.original_name }}</p>
+    <p class="text-xs text-gray-500 mt-1">
+      {% if f.file_size < 1024 %}{{ f.file_size }}B
+      {% elif f.file_size < 1048576 %}{{ (f.file_size / 1024)|round(1) }}KB
+      {% else %}{{ (f.file_size / 1048576)|round(1) }}MB
+      {% endif %}
+      · {{ f.created_at[:10] if f.created_at else '' }}
+    </p>
+    <div class="flex gap-2 mt-2">
+      <button type="button" onclick="copyUrl('{{ f.url }}')" class="text-xs bg-blue-700 text-white px-2 py-1 rounded hover:bg-blue-800">复制链接</button>
+      <form method="post" action="/admin/media/delete/{{ f.id }}" class="inline" onsubmit="return confirm('确定删除？')">
+        <button class="text-xs bg-red-700 text-white px-2 py-1 rounded hover:bg-red-800">删除</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p class="text-gray-500 text-center py-8">还没有上传任何素材</p>
+{% endif %}
+</div>
+</div>
+<script>
+function uploadMedia(input) {
+  var file = input.files[0];
+  if (!file) return;
+  document.getElementById('upload_msg').textContent = '上传中...';
+  document.getElementById('upload_msg').style.color = '#9ca3af';
+  var fd = new FormData();
+  fd.append('file', file);
+  fetch('/admin/upload', {method: 'POST', body: fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.url) {
+        document.getElementById('upload_msg').innerHTML =
+          '<span class="text-green-400">上传成功！</span> ' +
+          '<button type="button" onclick="copyUrl(\'' + d.url + '\')" class="text-blue-400 underline ml-2">[复制链接]</button>';
+        setTimeout(function() { location.reload(); }, 1500);
+      } else {
+        document.getElementById('upload_msg').textContent = '上传失败';
+        document.getElementById('upload_msg').style.color = '#f87171';
+      }
+    })
+    .catch(function(e) {
+      document.getElementById('upload_msg').textContent = '上传失败: ' + e;
+      document.getElementById('upload_msg').style.color = '#f87171';
+    });
+}
+function copyUrl(url) {
+  var full = window.location.origin + url;
+  navigator.clipboard.writeText(full).then(function() {
+    alert('链接已复制: ' + full);
+  });
+}
+</script>
+</body></html>

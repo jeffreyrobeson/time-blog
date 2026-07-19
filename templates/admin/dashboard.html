@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>管理后台 - {{ settings.site_title }}</title><script src="https://cdn.tailwindcss.com"></script><style>body{background:#1a1a2e;color:#e0e0e0;font-family:Noto Sans SC,sans-serif}</style></head><body class="min-h-screen flex"><div class="w-56 bg-[#0f3460] p-6 hidden md:block min-h-screen"><h2 class="text-lg font-bold text-amber-300 mb-8 font-serif">☀ 光阴管理</h2><nav class="space-y-3"><a href="/admin" class="block px-3 py-2 rounded-lg bg-white/10 text-white">📊 仪表盘</a><a href="/admin/users" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">👤 用户管理</a><a href="/admin/media" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">📁 素材管理</a><a href="/admin/new" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">✍ 写新记录</a><a href="/" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">🏠 查看博客</a><a href="/logout" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-400">🚪 退出</a></nav></div><div class="flex-1 p-8"><h1 class="text-2xl font-bold mb-8 font-serif text-amber-200">📊 仪表盘</h1><div class="grid grid-cols-3 gap-6 mb-10"><div class="bg-[#16213e] rounded-xl p-6 text-center border border-[#0f3460]"><p class="text-3xl font-bold text-[#e94560]">{{ entries|length }}</p><p class="text-gray-400 mt-2">总记录</p></div><div class="bg-[#16213e] rounded-xl p-6 text-center border border-[#0f3460]"><p class="text-3xl font-bold text-amber-400">{{ entries|selectattr("is_published","equalto",1)|list|length }}</p><p class="text-gray-400 mt-2">已发布</p></div><div class="bg-[#16213e] rounded-xl p-6 text-center border border-[#0f3460]"><p class="text-3xl font-bold text-green-400">{% set years = entries|map(attribute="year")|list|unique|list|length %}{{ years }}</p><p class="text-gray-400 mt-2">跨越年份</p></div></div><form method="post" action="/admin/settings" class="bg-[#16213e] rounded-xl p-6 mb-10 border border-[#0f3460]"><h2 class="text-lg font-bold mb-4">⚙ 站点设置</h2><div class="grid grid-cols-3 gap-4 mb-4"><div><label class="block text-sm text-gray-400 mb-1">标题</label><input name="site_title" value="{{ settings.site_title }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div><div><label class="block text-sm text-gray-400 mb-1">副标题</label><input name="site_subtitle" value="{{ settings.site_subtitle }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div><div><label class="block text-sm text-gray-400 mb-1">关于</label><input name="about_text" value="{{ settings.about_text }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div><div><label class="block text-sm text-gray-400 mb-1">网站标识码</label><input name="site_id" value="{{ settings.site_id }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div><div><label class="block text-sm text-gray-400 mb-1">工信部备案</label><input name="icp_record" value="{{ settings.icp_record }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div><div><label class="block text-sm text-gray-400 mb-1">公安备案</label><input name="police_record" value="{{ settings.police_record }}" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div></div><button class="bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800">💾 保存设置</button></form><h2 class="text-lg font-bold mb-4">📝 所有记录</h2><table class="w-full text-left bg-[#16213e] rounded-xl overflow-hidden border border-[#0f3460]"><thead><tr class="border-b border-[#0f3460] text-gray-400 text-sm"><th class="p-3">日期</th><th class="p-3">标题</th><th class="p-3">状态</th><th class="p-3">操作</th></tr></thead><tbody>{% for entry in entries %}<tr class="border-b border-[#0f3460]/50 hover:bg-white/5"><td class="p-3">{{ entry.date }}</td><td class="p-3"><a href="/entry/{{ entry.id }}" class="text-amber-300 hover:text-amber-200">{{ entry.title[:40] }}</a></td><td class="p-3">{% if entry.is_published %}<span class="text-green-400">已发布</span>{% else %}<span class="text-gray-500">草稿</span>{% endif %}</td><td class="p-3 space-x-2"><a href="/admin/edit/{{ entry.id }}" class="text-blue-400 hover:text-blue-300">✏ 编辑</a><form method="post" action="/admin/delete/{{ entry.id }}" class="inline" onsubmit="return confirm(\"确定删除？\")"><button class="text-red-400 hover:text-red-300">🗑 删除</button></form></td></tr>{% endfor %}</tbody></table></div><script>
+function uploadMedia(input) {
+  var file = input.files[0];
+  if (!file) return;
+  document.getElementById('upload_msg').textContent = '上传中...';
+  var fd = new FormData();
+  fd.append('file', file);
+  fetch('/admin/upload', {method: 'POST', body: fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.url) {
+        var isVideo = file.type.startsWith('video/') || file.name.match(/\\.(mp4|webm|mov)$/i);
+        var html = isVideo
+          ? '<video src="' + d.url + '" class="w-full h-32 object-cover rounded-lg"></video>'
+          : '<img src="' + d.url + '" class="w-full h-32 object-cover rounded-lg">';
+        html += '<button type="button" onclick="copyUrl(\'' + d.url + '\')" class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 text-white text-xs rounded-lg">复制链接</button>';
+        var item = document.createElement('div');
+        item.className = 'relative group';
+        item.innerHTML = html;
+        document.getElementById('uploaded_files').prepend(item);
+        var fullUrl = window.location.origin + d.url;
+        document.getElementById('upload_msg').innerHTML =
+          '<span class="text-green-400">上传成功！</span> ' + d.name +
+          ' <button type="button" onclick="copyUrl(\'' + d.url + '\')" class="ml-2 text-blue-400 underline">[复制链接]</button>';
+      } else {
+        document.getElementById('upload_msg').innerHTML = '<span class="text-red-400">上传失败</span>';
+      }
+    })
+    .catch(function(e) {
+      document.getElementById('upload_msg').innerHTML = '<span class="text-red-400">上传失败: ' + e + '</span>';
+    });
+}
+function copyUrl(url) {
+  var full = window.location.origin + url;
+  navigator.clipboard.writeText(full).then(function() {
+    alert('链接已复制: ' + full);
+  });
+}
+</script></body></html>

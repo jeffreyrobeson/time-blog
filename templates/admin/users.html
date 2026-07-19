@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用户管理 - {{ settings.site_title }}</title><script src="https://cdn.tailwindcss.com"></script><style>body{background:#1a1a2e;color:#e0e0e0;font-family:Noto Sans SC,sans-serif}</style></head>
+<body class="min-h-screen flex">
+<div class="w-56 bg-[#0f3460] p-6 hidden md:block min-h-screen"><h2 class="text-lg font-bold text-amber-300 mb-8 font-serif">☀ 光阴管理</h2><nav class="space-y-3"><a href="/admin" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">📊 仪表盘</a><a href="/admin/media" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">📁 素材管理</a><a href="/admin/users" class="block px-3 py-2 rounded-lg bg-white/10 text-white">👤 用户管理</a><a href="/admin/new" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">✍ 写新记录</a><a href="/" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300">🏠 查看博客</a><a href="/logout" class="block px-3 py-2 rounded-lg hover:bg-white/10 text-gray-400">🚪 退出</a></nav></div>
+<div class="flex-1 p-8">
+<h1 class="text-2xl font-bold mb-8 font-serif text-amber-200">👤 用户管理</h1>
+<div class="mb-6 flex justify-between items-center">
+<div class="text-gray-400">{{ users|length }} 个用户</div>
+<button onclick="document.getElementById('newUserModal').classList.remove('hidden')" class="bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800">+ 新增用户</button>
+</div>
+<table class="w-full text-left bg-[#16213e] rounded-xl overflow-hidden border border-[#0f3460] mb-8">
+<thead><tr class="border-b border-[#0f3460] text-gray-400 text-sm"><th class="p-3">用户名</th><th class="p-3">角色</th><th class="p-3">创建时间</th><th class="p-3">操作</th></tr></thead>
+<tbody>
+{% for u in users %}<tr class="border-b border-[#0f3460]/50 hover:bg-white/5"><td class="p-3 text-amber-300">{{ u.username }}</td><td class="p-3">{% if u.role=='admin' %}<span class="text-green-400">管理员</span>{% else %}<span class="text-gray-400">编辑</span>{% endif %}</td><td class="p-3 text-gray-500">{{ u.created_at or '-' }}</td><td class="p-3 space-x-2"><a href="/admin/users/edit/{{ u.id }}" class="text-blue-400 hover:text-blue-300">✏ 修改密码</a>{% if u.username!='admin' %}<form method="post" action="/admin/users/delete/{{ u.id }}" class="inline" onsubmit="return confirm('确定删除该用户？')"><button class="text-red-400 hover:text-red-300">🗑 删除</button></form>{% else %}<span class="text-gray-600 text-sm">保护用户</span>{% endif %}</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+<!-- New User Modal -->
+<div id="newUserModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+<div class="bg-[#16213e] rounded-xl p-8 w-96 border border-[#0f3460]">
+<h2 class="text-lg font-bold text-amber-300 mb-6">➕ 新增用户</h2>
+<form method="post" action="/admin/users/new" class="space-y-4">
+<div><label class="block text-sm text-gray-400 mb-1">用户名</label><input name="username" required class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div>
+<div><label class="block text-sm text-gray-400 mb-1">密码</label><input name="password" type="password" required class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"></div>
+<div><label class="block text-sm text-gray-400 mb-1">角色</label><select name="role" class="w-full px-3 py-2 rounded bg-[#1a1a2e] border border-[#0f3460] text-white"><option value="admin">管理员</option><option value="editor">编辑</option></select></div>
+<div class="flex justify-end space-x-3 pt-2">
+<button type="button" onclick="document.getElementById('newUserModal').classList.add('hidden')" class="px-4 py-2 rounded text-gray-400 hover:text-white">取消</button>
+<button type="submit" class="bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800">创建</button>
+</div>
+</form>
+</div></div>
+</body></html>
